@@ -11851,6 +11851,76 @@
         </section>
 
 
+        <!-- Finalizadas Section — solicitudes finalizadas CON arte final (solo personal; se lee de la hoja de Sheets, no de Firebase) -->
+        <section id="finalizadas" class="section hidden">
+            <style>
+                .finalizadas-container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+                @media (max-width: 768px) { .finalizadas-container { padding: 20px 14px; } }
+                .nxf .hidden { display: none !important; }
+                .nxf-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+                .nxf-modos { display: inline-flex; flex-wrap: wrap; gap: 2px; background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; padding: 4px; }
+                .nxf-modo { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font: 600 .85rem 'DM Sans', Arial, sans-serif; color: #4a5368; cursor: pointer; }
+                .nxf-modo.is-on { background: var(--color-primary); color: #fff; }
+                .nxf-input { flex: 1 1 220px; min-width: 0; padding: 10px 14px; border: 1px solid #cfd4e0; border-radius: 10px; font: 500 .92rem 'DM Sans', Arial, sans-serif; background: #fff; color: var(--color-dark); }
+                .nxf-input:focus { outline: 2px solid rgba(5, 84, 242, .35); border-color: var(--color-primary); }
+                .nxf-btn { display: inline-flex; align-items: center; gap: 7px; border: 0; cursor: pointer; padding: 10px 16px; border-radius: 10px; font: 600 .85rem 'DM Sans', Arial, sans-serif; color: #fff; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }
+                .nxf-btn:hover { filter: brightness(1.08); }
+                .nxf-btn:disabled { opacity: .6; cursor: default; }
+                .nxf-estado { font-size: .85rem; color: #495057; margin: 2px 2px 14px; min-height: 1.2em; }
+                .nxf-error { display: flex; gap: 9px; align-items: flex-start; background: #fff1f2; border: 1px solid #ffc9ce; color: #a3202e; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: .88rem; }
+                .nxf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+                @media (max-width: 480px) { .nxf-grid { grid-template-columns: 1fr; } }
+                .nxf-card { background: #fff; border: 1px solid #e3e7f0; border-radius: 14px; padding: 12px; box-shadow: 0 2px 10px rgba(6, 9, 13, .05); display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+                .nxf-code { align-self: flex-start; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; font: 700 .82rem 'DM Sans', Arial, sans-serif; color: var(--color-primary); word-break: break-all; }
+                .nxf-meta { display: flex; gap: 7px; align-items: flex-start; font-size: .84rem; color: #2a3347; line-height: 1.3; overflow-wrap: anywhere; }
+                .nxf-meta i { color: #7a86a1; margin-top: 2px; width: 14px; text-align: center; flex: none; }
+                .nxf-meta.is-sec { color: #6b7590; font-size: .78rem; }
+                .nxf-artes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 3px; }
+                .nxf-artes.n1 { grid-template-columns: 1fr; }
+                .nxf-th { position: relative; aspect-ratio: 1 / 1; border-radius: 9px; overflow: hidden; background: #eef1f7; border: 0; padding: 0; cursor: pointer; }
+                .nxf-artes.n1 .nxf-th { aspect-ratio: 4 / 3; }
+                .nxf-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+                .nxf-th-mas { position: absolute; inset: 0; background: rgba(6, 9, 13, .62); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 1.1rem 'DM Sans', Arial, sans-serif; }
+                .nxf-sinmini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 100%; color: #5b6784; font-size: .72rem; text-align: center; padding: 6px; }
+                .nxf-sinmini i { font-size: 1.5rem; }
+                .nxf-vacio { grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #6b7590; }
+                .nxf-vacio i { font-size: 2.2rem; display: block; margin-bottom: 12px; opacity: .7; }
+                .nxf-vacio b { display: block; color: #2a3347; margin-bottom: 4px; }
+                .nxf-mas { text-align: center; margin: 22px 0 6px; }
+                /* Color por tipo de solicitud: se reutilizan las clases .theme-* de las tarjetas de Solicitudes (nexusDeterminarTema) */
+                .nxf-card[class*="theme-"] { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); border-width: 1px; border-style: solid; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+                .nxf-card[class*="theme-"] .nxf-code, .nxf-card[class*="theme-"] .nxf-meta, .nxf-card[class*="theme-"] .nxf-meta i { color: #fff; }
+                .nxf-card[class*="theme-"] .nxf-meta i { opacity: .85; }
+                .nxf-card[class*="theme-"] .nxf-meta.is-sec { color: rgba(255, 255, 255, .88); }
+                .nxf-card[class*="theme-"] .nxf-th { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
+                .nxf-card[class*="theme-"] .nxf-th-mas, .nxf-card[class*="theme-"] .nxf-sinmini { text-shadow: none; }
+                .nxf-meta.is-tipo { font-weight: 700; }
+            </style>
+            <div class="section-header">
+                <h2 class="section-title">Finalizadas</h2>
+                <p class="section-subtitle">Solicitudes finalizadas con arte final adjunto · exclusivo para el personal</p>
+            </div>
+            <div class="finalizadas-container">
+                <div class="nxf" id="nxfRoot">
+                    <div class="nxf-bar">
+                        <div class="nxf-modos" role="group" aria-label="Buscar por">
+                            <button type="button" class="nxf-modo is-on" data-modo="todas">Todas</button>
+                            <button type="button" class="nxf-modo" data-modo="codigo">Código</button>
+                            <button type="button" class="nxf-modo" data-modo="unidad">Unidad</button>
+                            <button type="button" class="nxf-modo" data-modo="fecha">Fecha evento</button>
+                        </div>
+                        <input type="search" id="nxfTexto" class="nxf-input hidden" autocomplete="off" aria-label="Texto de búsqueda">
+                        <input type="date" id="nxfFecha" class="nxf-input hidden" aria-label="Fecha del evento">
+                        <button type="button" id="nxfRecargar" class="nxf-btn" onclick="NexusFinalizadas.recargar()"><i class="fas fa-rotate"></i> Actualizar</button>
+                    </div>
+                    <div id="nxfError" class="nxf-error hidden" role="alert"></div>
+                    <div class="nxf-estado" id="nxfEstado" aria-live="polite"></div>
+                    <div class="nxf-grid" id="nxfGrid"></div>
+                    <div class="nxf-mas"><button type="button" id="nxfMas" class="nxf-btn hidden" onclick="NexusFinalizadas.verMas()">Ver más</button></div>
+                </div>
+            </div>
+        </section>
+
         <!-- Reportes Section — cierre mensual (solo el día 1) e histórico de informes guardados en Firestore -->
         <section id="reportes" class="section hidden">
             <div class="section-header">
@@ -18710,7 +18780,7 @@
             }
 
             // Verificar autenticación para secciones protegidas
-            const seccionesProtegidas = ['formularios', 'solicitudes', 'artes-finales', 'estadisticas', 'reportes'];
+            const seccionesProtegidas = ['formularios', 'solicitudes', 'artes-finales', 'estadisticas', 'reportes', 'finalizadas'];
             if (seccionesProtegidas.includes(sectionId)) {
                 if (!NexusSession.user || !NexusSession.user.uid) {
                     showToast({
@@ -18751,6 +18821,20 @@
                         type: 'error',
                         title: 'Acceso Restringido',
                         message: 'Las estadísticas son exclusivas para el personal de NEXUS.',
+                        duration: 4000
+                    });
+                    return;
+                }
+            }
+
+            // Finalizadas es solo para el personal (Admin, Diseñador, Periodista); el servidor lo vuelve a validar con el token
+            if (sectionId === 'finalizadas') {
+                const esStaffFin = (typeof nexusEsStaff === 'function') ? nexusEsStaff() : false;
+                if (!esStaffFin) {
+                    showToast({
+                        type: 'error',
+                        title: 'Acceso Restringido',
+                        message: 'Las solicitudes finalizadas son exclusivas para el personal de NEXUS.',
                         duration: 4000
                     });
                     return;
@@ -18809,6 +18893,9 @@
 
                 // Pestaña de reportes: se carga la lista de informes del servidor
                 if (sectionId === 'reportes' && typeof NexusReportes !== 'undefined') NexusReportes.abrir();
+
+                // Pestaña de finalizadas: se leen de la hoja (una sola vez; después solo con «Actualizar» o si pasaron 5 min)
+                if (sectionId === 'finalizadas' && typeof NexusFinalizadas !== 'undefined') NexusFinalizadas.abrir();
             }
 
             // Listener de "Artes Finales": se mantiene activo durante toda la sesión
@@ -24897,6 +24984,7 @@
                         menuHtml = 
                             '<li><a href="javascript:void(0)" onclick="event.preventDefault(); showSection(\'formularios\')">Formularios</a></li>' +
                             '<li><a href="javascript:void(0)" onclick="event.preventDefault(); showSection(\'solicitudes\')">Solicitudes</a></li>' +
+                            '<li><a href="javascript:void(0)" onclick="event.preventDefault(); showSection(\'finalizadas\')">Finalizadas</a></li>' +
                             '<li><a href="javascript:void(0)" onclick="event.preventDefault(); showSection(\'estadisticas\')">Estadisticas</a></li>';
                         if (esAdminUser) {
                             menuHtml += '<li><a href="javascript:void(0)" onclick="event.preventDefault(); showSection(\'reportes\')">Reportes</a></li>';
@@ -36438,6 +36526,200 @@ window.NEXUS_STATS_ENABLED = true;
             new MutationObserver(programar).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', agregarBotones); else agregarBotones();
+    })();
+    </script>
+
+    <script>
+    /* Finalizadas · solicitudes finalizadas que tienen arte final adjunto (solo personal).
+       · Los datos salen de la HOJA de Sheets con la acción getFinalizadas (no de Firebase). El servidor ya descarta las que no tienen arte final.
+       · Se carga una vez y se filtra en el navegador: Todas / Código / Unidad / Fecha evento. */
+    var NexusFinalizadas = (function () {
+        var POR_PAGINA = 24, REFRESCO_MS = 5 * 60 * 1000;
+        var S = { items: [], filtrados: [], cargado: false, cargando: false, modo: 'todas', texto: '', fecha: '', visibles: POR_PAGINA, enlazado: false, ts: 0, temporizador: null };
+
+        function $(id) { return document.getElementById(id); }
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function norm(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+        function idSeguro(t) { return String(t || '').replace(/[^-\w]/g, ''); }
+        function hora(ms) { try { return new Date(ms).toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
+        function toast(tipo, titulo, msg) { try { showToast({ type: tipo, title: titulo, message: msg, duration: 3500 }); } catch (_) {} }
+
+        async function llamar(cuerpo, timeoutMs, reintentos) {
+            cuerpo.idToken = await Promise.race([
+                window.nexusIdToken(),
+                new Promise(function (_, rechazar) { setTimeout(function () { rechazar(new Error('No se pudo obtener la sesión (token). Cierra sesión y vuelve a entrar.')); }, 12000); })
+            ]);
+            var res = await nexusFetchJSON(NEXUS_SCRIPT_URL, {
+                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo)
+            }, timeoutMs, reintentos);
+            if (!res || res.success === false) throw new Error((res && res.error) || 'Respuesta vacía del servidor');
+            return res.data || res;
+        }
+
+        function mostrarError(msg) {
+            var e = $('nxfError'); if (!e) return;
+            if (msg) { e.innerHTML = '<i class="fas fa-triangle-exclamation"></i><span>' + esc(msg) + '</span>'; e.classList.remove('hidden'); } else { e.classList.add('hidden'); }
+        }
+
+        function botonCarga() {
+            var b = $('nxfRecargar'); if (!b) return;
+            b.disabled = S.cargando;
+            b.innerHTML = '<i class="fas fa-rotate' + (S.cargando ? ' fa-spin' : '') + '"></i> ' + (S.cargando ? 'Actualizando…' : 'Actualizar');
+        }
+
+        async function cargar() {
+            if (S.cargando) return;
+            S.cargando = true; botonCarga(); textoEstado();
+            try {
+                var r = await llamar({ action: 'getFinalizadas' }, 30000, 2);
+                if (!r || !Array.isArray(r.items)) throw new Error('El servidor no devolvió las solicitudes');
+                S.items = r.items.map(function (it) {
+                    it._c = norm(it.id); it._u = norm(it.unidad);
+                    it.artes = (it.artes || []).map(idSeguro).filter(Boolean);
+                    it.fechas = it.fechas || [];
+                    return it;
+                }).filter(function (it) { return it.artes.length; });   // refuerzo: sin arte final no se muestra
+                S.cargado = true; S.ts = Date.now();
+                mostrarError('');
+            } catch (err) {
+                mostrarError('No se pudieron cargar las finalizadas: ' + ((err && err.message) || 'error de red'));
+                try { if (typeof nexusRegistrarFallaEnvioRTDB === 'function') nexusRegistrarFallaEnvioRTDB(err, { operacion: 'Finalizadas: getFinalizadas' }); } catch (_) {}
+            } finally {
+                S.cargando = false; botonCarga(); aplicar(true);
+            }
+        }
+
+        function filtrar() {
+            var q = norm(S.texto), f = S.fecha, m = S.modo;
+            return S.items.filter(function (it) {
+                if (m === 'codigo') return !q || it._c.indexOf(q) !== -1;
+                if (m === 'unidad') return !q || it._u.indexOf(q) !== -1;
+                if (m === 'fecha') return !f || it.fechas.indexOf(f) !== -1;
+                return true;                                            // Todas
+            });
+        }
+
+        function textoEstado() {
+            var e = $('nxfEstado'); if (!e) return;
+            if (S.cargando && !S.cargado) { e.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Cargando solicitudes finalizadas…'; return; }
+            if (!S.cargado) { e.textContent = ''; return; }
+            var total = S.items.length, n = S.filtrados.length;
+            var t = (n === total) ? (total + (total === 1 ? ' solicitud finalizada con arte final' : ' solicitudes finalizadas con arte final'))
+                                  : (n + ' de ' + total + ' solicitudes');
+            if (n > S.visibles) t += ' · mostrando ' + S.visibles;
+            e.textContent = t + (S.ts ? ' · actualizado ' + hora(S.ts) : '');
+        }
+
+        function tarjeta(it, idx) {
+            var n = it.artes.length, vis = Math.min(n, 4), th = '';
+            for (var i = 0; i < vis; i++) {
+                var mas = (i === 3 && n > 4) ? '<span class="nxf-th-mas">+' + (n - 3) + '</span>' : '';
+                th += '<button type="button" class="nxf-th" onclick="NexusFinalizadas.ver(' + idx + ',' + i + ')" aria-label="Ver arte ' + (i + 1) + ' de ' + n + '">' +
+                      '<img src="https://drive.google.com/thumbnail?id=' + it.artes[i] + '&sz=w400" loading="lazy" decoding="async" alt="" onerror="NexusFinalizadas.sinMini(this)">' + mas + '</button>';
+            }
+            var tema = (typeof nexusDeterminarTema === 'function') ? nexusDeterminarTema(it.tipo) : 'theme-general';
+            return '<article class="nxf-card ' + esc(tema) + '">' +
+                '<button type="button" class="nxf-code" title="Copiar código" onclick="NexusFinalizadas.copiar(' + idx + ')">' + esc(it.id) + '</button>' +
+                (it.tipo ? '<div class="nxf-meta is-tipo"><i class="fas fa-tag"></i><span>' + esc(it.tipo) + '</span></div>' : '') +
+                '<div class="nxf-meta"><i class="fas fa-hospital"></i><span>' + (it.unidad ? esc(it.unidad) : '<em>Sin unidad</em>') + '</span></div>' +
+                '<div class="nxf-meta"><i class="fas fa-user"></i><span>' + (it.solicitante ? esc(it.solicitante) : '<em>Sin solicitante</em>') + '</span></div>' +
+                '<div class="nxf-meta"><i class="fas fa-calendar-day"></i><span>' + (it.fecha ? esc(it.fecha) : '<em>Sin fecha de evento</em>') + '</span></div>' +
+                '<div class="nxf-meta is-sec"><i class="fas fa-images"></i><span>' + n + (n === 1 ? ' arte final' : ' artes finales') + '</span></div>' +
+                '<div class="nxf-artes n' + (vis === 1 ? 1 : 2) + '">' + th + '</div>' +
+            '</article>';
+        }
+
+        function pintar(agregar) {
+            var grid = $('nxfGrid'), mas = $('nxfMas'); if (!grid) return;
+            var lista = S.filtrados;
+            if (!lista.length) {
+                var vacioMsg = !S.cargado
+                    ? (S.cargando ? '' : '<i class="fas fa-triangle-exclamation"></i><b>No se pudieron cargar las solicitudes</b>Usa «Actualizar» para intentarlo de nuevo.')
+                    : (S.items.length ? '<i class="fas fa-magnifying-glass"></i><b>Sin resultados</b>Ninguna solicitud finalizada con arte final coincide con la búsqueda.'
+                                      : '<i class="fas fa-box-open"></i><b>Aún no hay finalizadas con arte final</b>Aparecerán aquí cuando una solicitud finalizada tenga su arte adjunto.');
+                grid.innerHTML = vacioMsg ? '<div class="nxf-vacio">' + vacioMsg + '</div>' : '';
+                if (mas) mas.classList.add('hidden');
+                return;
+            }
+            var desde = agregar ? grid.querySelectorAll('.nxf-card').length : 0;
+            var hasta = Math.min(lista.length, S.visibles), html = '';
+            for (var i = desde; i < hasta; i++) html += tarjeta(lista[i], i);
+            if (agregar) grid.insertAdjacentHTML('beforeend', html); else grid.innerHTML = html;
+            if (mas) mas.classList.toggle('hidden', hasta >= lista.length);
+        }
+
+        function aplicar(reiniciar) {
+            if (reiniciar) S.visibles = POR_PAGINA;
+            S.filtrados = filtrar();
+            pintar(false); textoEstado();
+        }
+
+        function cambiarModo(modo) {
+            S.modo = modo; S.texto = ''; S.fecha = '';
+            var t = $('nxfTexto'), f = $('nxfFecha');
+            document.querySelectorAll('#nxfRoot .nxf-modo').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-modo') === modo); });
+            if (t) { t.value = ''; t.classList.toggle('hidden', !(modo === 'codigo' || modo === 'unidad')); t.placeholder = modo === 'codigo' ? 'Código de la solicitud (ej. NEXUS-1764…)' : 'Nombre de la unidad'; }
+            if (f) { f.value = ''; f.classList.toggle('hidden', modo !== 'fecha'); }
+            aplicar(true);
+            var foco = (modo === 'fecha') ? f : (modo === 'todas' ? null : t);
+            if (foco) { try { foco.focus(); } catch (_) {} }
+        }
+
+        function enlazar() {
+            if (S.enlazado) return;
+            var root = $('nxfRoot'); if (!root) return;
+            root.addEventListener('click', function (ev) {
+                var b = ev.target.closest && ev.target.closest('.nxf-modo');
+                if (b) cambiarModo(b.getAttribute('data-modo'));
+            });
+            var t = $('nxfTexto'), f = $('nxfFecha'), espera = null;
+            if (t) t.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(function () { S.texto = t.value; aplicar(true); }, 200); });
+            if (f) f.addEventListener('change', function () { S.fecha = f.value; aplicar(true); });
+            S.enlazado = true;
+        }
+
+        function abrir() {
+            enlazar();
+            if (!S.cargado) { cargar(); return; }
+            aplicar(false);
+            if (Date.now() - S.ts > REFRESCO_MS) cargar();   // la lista que ya se ve queda en pantalla mientras se refresca
+        }
+
+        function ver(idx, i) {
+            var it = S.filtrados[idx]; if (!it) return;
+            var fotos = it.artes.map(function (fid, k) {
+                return {
+                    url: 'https://drive.google.com/thumbnail?id=' + fid + '&sz=w1600',
+                    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + fid,
+                    nombre: it.id + ' · Arte ' + (k + 1),
+                    isVideo: false
+                };
+            });
+            if (typeof nexusOpenImageViewer === 'function') nexusOpenImageViewer(fotos, i || 0);
+        }
+
+        function copiar(idx) {
+            var it = S.filtrados[idx]; if (!it) return;
+            try {
+                navigator.clipboard.writeText(it.id).then(function () { toast('success', 'Código copiado', it.id); }, function () { toast('warning', 'No se pudo copiar', 'Cópialo manualmente: ' + it.id); });
+            } catch (_) { toast('warning', 'No se pudo copiar', 'Cópialo manualmente: ' + it.id); }
+        }
+
+        function sinMini(img) {
+            if (!img || img.dataset.sinMiniatura) return;
+            img.dataset.sinMiniatura = '1';
+            var d = document.createElement('div');
+            d.className = 'nxf-sinmini';
+            d.innerHTML = '<i class="fas fa-file"></i><span>Sin vista previa · abrir</span>';
+            img.replaceWith(d);
+        }
+
+        return {
+            abrir: abrir,
+            recargar: function () { cargar(); },
+            verMas: function () { S.visibles += POR_PAGINA; S.filtrados = S.filtrados.length ? S.filtrados : filtrar(); pintar(true); textoEstado(); },
+            ver: ver, copiar: copiar, sinMini: sinMini
+        };
     })();
     </script>
 
